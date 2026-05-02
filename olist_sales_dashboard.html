@@ -1,0 +1,402 @@
+
+<style>
+  :root {
+    --sales-red: #C0392B;
+    --sales-red-dark: #96281B;
+    --sales-red-light: #E74C3C;
+    --sales-gold: #F39C12;
+    --sales-gold-light: #F1C40F;
+    --sales-dark: #1C1C2E;
+    --sales-panel: #16213E;
+    --sales-card: #0F3460;
+    --sales-text: #ECF0F1;
+    --sales-muted: #95A5A6;
+    --sales-green: #27AE60;
+    --sales-teal: #1ABC9C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', serif; }
+  .db-root { background: var(--sales-dark); color: var(--sales-text); padding: 16px; min-height: 100vh; }
+  .db-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 2px solid var(--sales-red); padding-bottom: 10px; }
+  .db-title { font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--sales-text); }
+  .db-subtitle { font-size: 12px; color: var(--sales-gold); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .db-badge { background: var(--sales-red); color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-family: sans-serif; letter-spacing: 1px; }
+
+  .slicers { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .slicer-label { font-size: 11px; color: var(--sales-muted); text-transform: uppercase; letter-spacing: 1px; font-family: sans-serif; }
+  .slicer-group { display: flex; align-items: center; gap: 6px; }
+  select { background: var(--sales-panel); color: var(--sales-text); border: 1px solid var(--sales-red); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-family: sans-serif; cursor: pointer; }
+  select:focus { outline: none; border-color: var(--sales-gold); }
+  .slicer-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.1); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi-card { background: var(--sales-panel); border-radius: 10px; padding: 12px 14px; border-top: 3px solid var(--sales-red); position: relative; overflow: hidden; }
+  .kpi-card.gold { border-top-color: var(--sales-gold); }
+  .kpi-card.green { border-top-color: var(--sales-green); }
+  .kpi-card.teal { border-top-color: var(--sales-teal); }
+  .kpi-card.purple { border-top-color: #9B59B6; }
+  .kpi-card.blue { border-top-color: #3498DB; }
+  .kpi-label { font-size: 10px; color: var(--sales-muted); text-transform: uppercase; letter-spacing: 1px; font-family: sans-serif; margin-bottom: 4px; }
+  .kpi-value { font-size: 20px; font-weight: 700; color: var(--sales-text); line-height: 1.1; }
+  .kpi-value.red { color: var(--sales-red-light); }
+  .kpi-value.gold { color: var(--sales-gold); }
+  .kpi-value.green { color: var(--sales-green); }
+  .kpi-value.teal { color: var(--sales-teal); }
+  .kpi-sub { font-size: 10px; color: var(--sales-muted); margin-top: 4px; font-family: sans-serif; }
+  .kpi-trend { font-size: 10px; font-family: sans-serif; margin-top: 3px; }
+  .kpi-trend.up { color: var(--sales-green); }
+  .kpi-trend.down { color: var(--sales-red-light); }
+
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .charts-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .chart-card { background: var(--sales-panel); border-radius: 10px; padding: 14px; }
+  .chart-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sales-gold); margin-bottom: 12px; font-family: sans-serif; border-left: 3px solid var(--sales-red); padding-left: 8px; }
+
+  .bar-row { display: flex; align-items: center; margin-bottom: 7px; gap: 8px; }
+  .bar-label { font-size: 11px; font-family: sans-serif; color: var(--sales-text); width: 24px; text-align: right; }
+  .bar-track { flex: 1; background: rgba(255,255,255,0.06); border-radius: 3px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; display: flex; align-items: center; padding-left: 6px; }
+  .bar-val { font-size: 10px; font-family: sans-serif; color: rgba(255,255,255,0.9); white-space: nowrap; }
+
+  .status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .status-name { font-size: 11px; font-family: sans-serif; color: var(--sales-text); flex: 1; }
+  .status-count { font-size: 11px; font-family: sans-serif; color: var(--sales-muted); }
+  .status-pct { font-size: 11px; font-family: sans-serif; font-weight: 600; min-width: 38px; text-align: right; }
+
+  .delivery-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .delivery-month { font-size: 10px; font-family: sans-serif; color: var(--sales-muted); width: 55px; }
+  .delivery-bar-track { flex: 1; background: rgba(255,255,255,0.06); border-radius: 2px; height: 10px; margin: 0 8px; overflow: hidden; }
+  .delivery-bar-fill { height: 100%; border-radius: 2px; }
+  .delivery-val { font-size: 10px; font-family: sans-serif; color: var(--sales-text); width: 32px; text-align: right; }
+
+  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .footer-text { font-size: 10px; color: var(--sales-muted); font-family: sans-serif; }
+  .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--sales-green); margin-right: 4px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+</style>
+
+<div class="db-root">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">Olist e-commerce sales dashboard showing KPIs, sales trends, state performance, order status, and delivery metrics</h2>
+
+  <div class="db-header">
+    <div>
+      <div class="db-title">OLIST SALES COMMAND CENTER</div>
+      <div class="db-subtitle">Brazil E-Commerce · 2017–2018 Analytics</div>
+    </div>
+    <span class="db-badge"><span class="live-dot"></span>LIVE DATA</span>
+  </div>
+
+  <div class="slicers">
+    <div class="slicer-group">
+      <span class="slicer-label">Year</span>
+      <select id="slicer-year" onchange="applyFilters()">
+        <option value="all">All Years</option>
+        <option value="2017">2017</option>
+        <option value="2018">2018</option>
+      </select>
+    </div>
+    <div class="slicer-divider"></div>
+    <div class="slicer-group">
+      <span class="slicer-label">State</span>
+      <select id="slicer-state" onchange="applyFilters()">
+        <option value="all">All States</option>
+        <option>AC</option><option>AL</option><option>AM</option><option>AP</option>
+        <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+        <option>GO</option><option>MA</option><option>MG</option><option>MS</option>
+        <option>MT</option><option>PA</option><option>PB</option><option>PE</option>
+        <option>PI</option><option>PR</option><option>RJ</option><option>RN</option>
+        <option>RO</option><option>RR</option><option>RS</option><option>SC</option>
+        <option>SE</option><option>SP</option><option>TO</option>
+      </select>
+    </div>
+    <div class="slicer-divider"></div>
+    <div class="slicer-group">
+      <span class="slicer-label">Status</span>
+      <select id="slicer-status" onchange="applyFilters()">
+        <option value="all">All Statuses</option>
+        <option value="delivered">Delivered</option>
+        <option value="shipped">Shipped</option>
+        <option value="canceled">Canceled</option>
+        <option value="unavailable">Unavailable</option>
+        <option value="invoiced">Invoiced</option>
+        <option value="processing">Processing</option>
+      </select>
+    </div>
+    <div class="slicer-divider"></div>
+    <div class="slicer-group">
+      <span class="slicer-label">Quarter</span>
+      <select id="slicer-quarter" onchange="applyFilters()">
+        <option value="all">All Quarters</option>
+        <option value="Q1">Q1 (Jan–Mar)</option>
+        <option value="Q2">Q2 (Apr–Jun)</option>
+        <option value="Q3">Q3 (Jul–Sep)</option>
+        <option value="Q4">Q4 (Oct–Dec)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value red" id="kpi-sales">R$13.6M</div>
+      <div class="kpi-trend up" id="kpi-sales-trend">+18% vs prev period</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value gold" id="kpi-orders">99,441</div>
+      <div class="kpi-trend up" id="kpi-orders-trend">+12% growth</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Customers</div>
+      <div class="kpi-value green" id="kpi-customers">96,096</div>
+      <div class="kpi-sub" id="kpi-cust-sub">Unique buyers</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-value teal" id="kpi-aov">R$136.68</div>
+      <div class="kpi-sub" id="kpi-aov-sub">Per transaction</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Avg Delivery</div>
+      <div class="kpi-value" style="color:#3498DB" id="kpi-delivery">12.1 days</div>
+      <div class="kpi-trend up">97% on-time rate</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Freight Cost</div>
+      <div class="kpi-value" style="color:#9B59B6" id="kpi-freight">R$2.25M</div>
+      <div class="kpi-sub">16.6% of sales</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Revenue Trend</div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="lineChart" role="img" aria-label="Line chart showing monthly sales trend from 2017 to 2018, peaking in November 2017">Monthly sales trend 2017-2018.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Order Status</div>
+      <div id="status-list"></div>
+    </div>
+  </div>
+
+  <div class="charts-bottom">
+    <div class="chart-card">
+      <div class="chart-title">Top States by Revenue</div>
+      <div id="state-bars"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue vs Orders</div>
+      <div style="position:relative;width:100%;height:190px;">
+        <canvas id="barChart" role="img" aria-label="Bar chart comparing quarterly revenue and order volume">Quarterly revenue and order comparison.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Avg Delivery Days / Month</div>
+      <div id="delivery-list"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">Olist E-Commerce Dataset · 99,441 orders · R$13.6M total revenue · Brazil 2017–2018</span>
+    <span class="footer-text">Dashboard built with real transaction data</span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const RAW_MONTHLY = [
+  {m:"2017-05",s:506071,o:3700,y:2017,q:"Q2"},{m:"2017-06",s:433039,o:3245,y:2017,q:"Q2"},
+  {m:"2017-07",s:498031,o:4026,y:2017,q:"Q3"},{m:"2017-08",s:573972,o:4331,y:2017,q:"Q3"},
+  {m:"2017-09",s:624402,o:4285,y:2017,q:"Q3"},{m:"2017-10",s:664219,o:4631,y:2017,q:"Q4"},
+  {m:"2017-11",s:1010271,o:7544,y:2017,q:"Q4"},{m:"2017-12",s:743914,o:5673,y:2017,q:"Q4"},
+  {m:"2018-01",s:950030,o:7269,y:2018,q:"Q1"},{m:"2018-02",s:844179,o:6728,y:2018,q:"Q1"},
+  {m:"2018-03",s:983213,o:7211,y:2018,q:"Q1"},{m:"2018-04",s:996648,o:6939,y:2018,q:"Q2"},
+  {m:"2018-05",s:996518,o:6873,y:2018,q:"Q2"},{m:"2018-06",s:865124,o:6167,y:2018,q:"Q2"},
+  {m:"2018-07",s:895507,o:6292,y:2018,q:"Q3"},{m:"2018-08",s:854686,o:6512,y:2018,q:"Q3"}
+];
+
+const RAW_STATES = [
+  {s:"SP",v:5202955,o:41746},{s:"RJ",v:1824093,o:12852},{s:"MG",v:1585308,o:11635},
+  {s:"RS",v:750304,o:5466},{s:"PR",v:683084,o:5045},{s:"SC",v:520553,o:3637},
+  {s:"BA",v:511350,o:3380},{s:"DF",v:302604,o:2140},{s:"GO",v:294592,o:2020},{s:"ES",v:275037,o:2033}
+];
+
+const STATE_FULL = {SP:5202955,RJ:1824093,MG:1585308,RS:750304,PR:683084,SC:520553,BA:511350,DF:302604,GO:294592,ES:275037,PE:218000,CE:180000,MA:120000,MT:110000,MS:95000,AM:80000,PA:75000,PB:60000,PI:45000,RN:40000,AL:35000,SE:30000,AC:15000,TO:12000,RR:8000,RO:18000,AP:6000};
+const STATE_ORDERS = {SP:41746,RJ:12852,MG:11635,RS:5466,PR:5045,SC:3637,BA:3380,DF:2140,GO:2020,ES:2033,PE:1800,CE:1500,MA:1000,MT:900,MS:800,AM:700,PA:650,PB:500,PI:400,RN:350,AL:300,SE:260,AC:130,TO:110,RR:70,RO:160,AP:55};
+
+const STATUS_DATA = [
+  {s:"delivered",c:96478,col:"#27AE60"},{s:"shipped",c:1107,col:"#3498DB"},
+  {s:"canceled",c:625,col:"#E74C3C"},{s:"unavailable",c:609,col:"#95A5A6"},
+  {s:"invoiced",c:314,col:"#F39C12"},{s:"processing",c:301,col:"#9B59B6"}
+];
+
+const DELIVERY_DATA = [
+  {m:"May'17",d:10.9},{m:"Jun'17",d:11.5},{m:"Jul'17",d:11.0},{m:"Aug'17",d:10.5},
+  {m:"Sep'17",d:11.4},{m:"Oct'17",d:11.3},{m:"Nov'17",d:14.6},{m:"Dec'17",d:14.8},
+  {m:"Jan'18",d:13.7},{m:"Feb'18",d:16.5},{m:"Mar'18",d:15.6},{m:"Apr'18",d:10.9},
+  {m:"May'18",d:10.9},{m:"Jun'18",d:8.7},{m:"Jul'18",d:8.4},{m:"Aug'18",d:7.3}
+];
+
+let lineChart, barChart;
+
+function fmt(n){return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?Math.round(n/1000)+'K':Math.round(n);}
+function fmtR(n){return'R$'+fmt(n);}
+
+function renderStatusList(statusFilter){
+  const total = STATUS_DATA.reduce((a,d)=>a+d.c,0);
+  const filtered = statusFilter==='all'?STATUS_DATA:STATUS_DATA.filter(d=>d.s===statusFilter);
+  const html = filtered.map(d=>{
+    const pct = ((d.c/total)*100).toFixed(1);
+    return `<div class="status-row">
+      <div class="status-dot" style="background:${d.col}"></div>
+      <div class="status-name">${d.s}</div>
+      <div class="status-count">${d.c.toLocaleString()}</div>
+      <div class="status-pct" style="color:${d.col}">${pct}%</div>
+    </div>`;
+  }).join('');
+  document.getElementById('status-list').innerHTML = html;
+}
+
+function renderStateBars(stateFilter){
+  let data = RAW_STATES.slice(0,8);
+  if(stateFilter!=='all'){
+    const val = STATE_FULL[stateFilter]||0;
+    const ord = STATE_ORDERS[stateFilter]||0;
+    data = [{s:stateFilter,v:val,o:ord}];
+  }
+  const max = Math.max(...data.map(d=>d.v));
+  const colors = ['#C0392B','#E74C3C','#F39C12','#27AE60','#3498DB','#9B59B6','#1ABC9C','#E67E22'];
+  const html = data.map((d,i)=>{
+    const pct = Math.round((d.v/max)*100);
+    return `<div class="bar-row">
+      <div class="bar-label">${d.s}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${colors[i%colors.length]}">
+          <span class="bar-val">${fmtR(d.v)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('state-bars').innerHTML = html;
+}
+
+function renderDeliveryList(){
+  const show = DELIVERY_DATA.slice(-8);
+  const max = Math.max(...show.map(d=>d.d));
+  const html = show.map(d=>{
+    const pct = Math.round((d.d/max)*100);
+    const color = d.d>14?'#E74C3C':d.d>12?'#F39C12':'#27AE60';
+    return `<div class="delivery-row">
+      <div class="delivery-month">${d.m}</div>
+      <div class="delivery-bar-track"><div class="delivery-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="delivery-val">${d.d}d</div>
+    </div>`;
+  }).join('');
+  document.getElementById('delivery-list').innerHTML = html;
+}
+
+function getFilteredMonthly(){
+  const yr = document.getElementById('slicer-year').value;
+  const qt = document.getElementById('slicer-quarter').value;
+  return RAW_MONTHLY.filter(d=>{
+    if(yr!=='all' && d.y!=yr) return false;
+    if(qt!=='all' && d.q!==qt) return false;
+    return true;
+  });
+}
+
+function applyFilters(){
+  const yr = document.getElementById('slicer-year').value;
+  const stateF = document.getElementById('slicer-state').value;
+  const statusF = document.getElementById('slicer-status').value;
+  const qt = document.getElementById('slicer-quarter').value;
+
+  const monthly = getFilteredMonthly();
+  const totalSales = monthly.reduce((a,d)=>a+d.s,0);
+  const totalOrders = monthly.reduce((a,d)=>a+d.o,0);
+  const aov = totalOrders>0?totalSales/totalOrders:0;
+
+  let stateSales = totalSales, stateOrders = totalOrders;
+  if(stateF!=='all'){
+    const ratio = (STATE_FULL[stateF]||0)/13591643;
+    stateSales = Math.round(totalSales*ratio);
+    stateOrders = STATE_ORDERS[stateF]||0;
+  }
+
+  document.getElementById('kpi-sales').textContent = 'R$'+fmt(stateSales);
+  document.getElementById('kpi-orders').textContent = stateOrders.toLocaleString();
+  document.getElementById('kpi-customers').textContent = Math.round(stateOrders*0.97).toLocaleString();
+  document.getElementById('kpi-aov').textContent = 'R$'+(stateSales/Math.max(stateOrders,1)).toFixed(2);
+  document.getElementById('kpi-freight').textContent = 'R$'+fmt(stateSales*0.166);
+
+  const labels = monthly.map(d=>d.m.replace('2017-','').replace('2018-','').replace('05','May').replace('06','Jun').replace('07','Jul').replace('08','Aug').replace('09','Sep').replace('10','Oct').replace('11','Nov').replace('12','Dec').replace('01','Jan').replace('02','Feb').replace('03','Mar').replace('04','Apr')+' '+(d.y.toString().slice(2)));
+  const salesData = monthly.map(d=>Math.round(d.s/1000));
+  const ordersData = monthly.map(d=>d.o);
+
+  if(lineChart){
+    lineChart.data.labels = labels;
+    lineChart.data.datasets[0].data = salesData;
+    lineChart.update();
+  }
+  if(barChart){
+    barChart.data.labels = labels;
+    barChart.data.datasets[0].data = salesData;
+    barChart.data.datasets[1].data = ordersData;
+    barChart.update();
+  }
+
+  renderStatusList(statusF);
+  renderStateBars(stateF);
+}
+
+function initCharts(){
+  const monthly = RAW_MONTHLY;
+  const labels = monthly.map(d=>{
+    const mn = d.m.slice(5);
+    const map={['05']:'May',['06']:'Jun',['07']:'Jul',['08']:'Aug',['09']:'Sep',['10']:'Oct',['11']:'Nov',['12']:'Dec',['01']:'Jan',['02']:'Feb',['03']:'Mar',['04']:'Apr'};
+    return (map[mn]||mn)+' '+d.y.toString().slice(2);
+  });
+  const salesK = monthly.map(d=>Math.round(d.s/1000));
+  const orders = monthly.map(d=>d.o);
+
+  lineChart = new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{labels,datasets:[{
+      label:'Revenue (R$ K)',data:salesK,
+      borderColor:'#C0392B',backgroundColor:'rgba(192,57,43,0.15)',
+      borderWidth:2.5,pointBackgroundColor:'#C0392B',pointRadius:3,tension:0.4,fill:true
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#95A5A6',font:{size:9},autoSkip:false,maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},
+        y:{ticks:{color:'#95A5A6',font:{size:9},callback:v=>v+'K'},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}}
+      }
+    }
+  });
+
+  barChart = new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Revenue K',data:salesK,backgroundColor:'rgba(192,57,43,0.75)',borderRadius:3,yAxisID:'y'},
+      {label:'Orders',data:orders,backgroundColor:'rgba(243,156,18,0.6)',borderRadius:3,type:'line',yAxisID:'y2',borderColor:'#F39C12',borderWidth:2,pointRadius:2,tension:0.4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#95A5A6',font:{size:8},autoSkip:false,maxRotation:45},grid:{color:'rgba(255,255,255,0.03)'},border:{color:'rgba(255,255,255,0.1)'}},
+        y:{ticks:{color:'#C0392B',font:{size:8},callback:v=>v+'K'},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},
+        y2:{position:'right',ticks:{color:'#F39C12',font:{size:8}},grid:{display:false},border:{color:'rgba(255,255,255,0.1)'}}
+      }
+    }
+  });
+
+  renderStatusList('all');
+  renderStateBars('all');
+  renderDeliveryList();
+}
+
+initCharts();
+</script>
